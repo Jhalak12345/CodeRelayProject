@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeamTrace — <%= c.title %></title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;max-width:640px;margin:auto;padding:20px}
+a{color:#21a1f1}.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+small{color:#64748b}.tag{display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:999px;padding:2px 10px;margin:2px;font-size:.85em}
+.status{font-size:1.3em;font-weight:700}.good{color:#16a34a}.bad{color:#dc2626}
+</style></head><body>
+<p class="status <%= status.ok ? 'good' : 'bad' %>"><%= status.ok ? '✅' : '⚠️' %> <%= status.label %></p>
+<div class="card">
+  <h2><%= c.title %></h2>
+  <small>Contributor: <%= ownerName %><% if (c.repo) { %> · Repo: <%= c.repo %><% } %></small>
+  <p><%= c.work %></p>
+  <% (c.skills || []).forEach(s => { %><span class="tag"><%= s %></span><% }) %>
+  <p><b>Evidence</b><br>
+  <% c.links.forEach(l => { %><a href="<%= l %>" target="_blank" rel="noopener"><%= l %></a><br><% }) %>
+  <% (c.evidence_check || []).forEach(e => { %><small>Check: <%= e.status %><%= e.author ? ' · author ' + e.author : '' %></small><br><% }) %>
+  </p>
+  <p><b>Teammate approvals</b> (each signed with their own key)<br>
+  <% approvers.forEach(a => { %><%= a.name %>: <%= a.approved ? 'approved ✓' : 'pending' %><br><% }) %>
+  </p>
+  <% if (c.signature && !c.revoked) { %><p><a href="/c/<%= c.id %>/vc.json">Download portable credential (W3C VC JSON)</a></p><% } %>
+  <img src="<%= qr %>" alt="QR code to this claim" width="160">
+  <p><small>Verified by TeamTrace: signatures are checked against the exact claim data. Any edit after signing makes this page show Invalid.</small></p>
+</div>
+</body></html>

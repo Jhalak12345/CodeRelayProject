@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeamTrace — Verify a credential file</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;max-width:640px;margin:auto;padding:20px}
+a{color:#21a1f1}.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:12px 0}
+textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font:inherit}
+button{background:#21a1f1;color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
+</style></head><body>
+<a href="/">← Home</a>
+<h1>Verify a credential file</h1>
+<p>Paste a TeamTrace VC JSON (downloaded from a claim page), or choose the file. We check the issuer signature, every teammate signature, and revocation status.</p>
+<form class="card" method="post" action="/verify-vc">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="file" id="vcFile" accept=".json,application/json"><br><br>
+  <textarea name="vcJson" id="vcJson" rows="10" placeholder='{"@context": [...], ...}' required></textarea>
+  <br><button>Verify</button>
+</form>
+<% if (result) { %>
+  <div class="card">
+    <h2><%= result.valid ? '✅ Valid credential' : '❌ Not valid' %></h2>
+    <ul><% result.checks.forEach(ch => { %><li><%= ch %></li><% }) %></ul>
+  </div>
+<% } %>
+<script>
+document.getElementById('vcFile').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { document.getElementById('vcJson').value = t; });
+});
+</script>
+</body></html>

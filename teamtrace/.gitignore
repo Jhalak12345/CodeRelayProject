@@ -1,0 +1,6 @@
+node_modules/
+.env
+keys/private.pem
+private.pem
+.DS_Store
+uploads/

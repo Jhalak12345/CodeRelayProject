@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="<%= csrf %>">
+<title>TeamTrace — My contributions</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;max-width:720px;margin:auto;padding:20px}
+a{color:#21a1f1}.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+input,textarea{width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border:1px solid #e2e8f0;border-radius:8px;font:inherit}
+button{background:#21a1f1;color:#fff;border:0;border-radius:8px;padding:9px 16px;margin:4px 4px 0 0;cursor:pointer;font:inherit}
+button:disabled{opacity:.6}small{color:#64748b}.tag{display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:999px;padding:2px 10px;margin:2px;font-size:.85em}
+.err{background:#fef2f2;border:1px solid #fecaca;padding:10px;border-radius:8px}.ok{background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px}
+</style></head><body>
+<a href="/student-portal">← Portal</a>
+<h1>My contributions</h1>
+<% if (error) { %><p class="err">❌ <%= error %></p><% } %>
+<% if (success) { %><p class="ok">✅ <%= success %></p><% } %>
+
+<div class="card">
+  <h3>Draft from GitHub</h3>
+  <p><small>We fetch your commits/PRs and draft a claim. You review and edit it below before saving — nothing is saved automatically.</small></p>
+  <input id="ghRepo" placeholder="Repo (owner/name)">
+  <input id="ghUser" placeholder="Your GitHub username">
+  <button id="draftBtn" type="button">Fetch &amp; draft</button>
+  <p id="draftMsg"></p>
+</div>
+
+<form class="card" method="post" action="/claims">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h3>Add a contribution claim</h3>
+  <input name="title" id="fTitle" placeholder="Project name" maxlength="100" required>
+  <textarea name="work" id="fWork" placeholder="What did you do?" maxlength="2000" required></textarea>
+  <input name="repo" id="fRepo" placeholder="GitHub repo (owner/name, optional)">
+  <textarea name="links" id="fLinks" placeholder="GitHub commit or PR links (one per line)" required></textarea>
+  <input name="skills" id="fSkills" placeholder="Skills (comma separated, e.g. Node.js, PostgreSQL)">
+  <input name="teammates" placeholder="Teammate roll numbers who will approve (comma separated)" required>
+  <button>Add claim</button>
+</form>
+
+<form method="get" action="/claims">
+  <input name="skill" placeholder="Filter by skill" value="<%= skill %>">
+  <button>Filter</button> <% if (skill) { %><a href="/claims">Clear</a><% } %>
+</form>
+
+<% claims.forEach(c => { %>
+  <div class="card">
+    <b><%= c.title %></b>
+    <small>by <%= c.owner === me ? "you" : c.owner %><%= c.revoked ? " · revoked" : c.signature ? " · signed ✓" : " · pending approval" %></small>
+    <p><%= c.work %></p>
+    <% (c.skills || []).forEach(s => { %><span class="tag"><%= s %></span><% }) %>
+    <% c.links.forEach(l => { %><br><a href="<%= l %>" target="_blank" rel="noopener"><%= l %></a><% }) %>
+    <% (c.evidence_check || []).forEach(e => { %><br><small>Evidence: <%= e.status %><%= e.author ? " · author " + e.author : "" %></small><% }) %>
+    <br><a href="/c/<%= c.id %>">Share / verify</a>
+    <% if (c.signature && !c.revoked) { %> · <a href="/c/<%= c.id %>/vc.json">Download VC JSON</a><% } %>
+    <% if (!c.revoked && c.approvals[me] && !c.approvals[me].approved) { %>
+      <form method="post" action="/claims/<%= c.id %>/approve">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button>Approve &amp; sign with my key</button>
+      </form>
+    <% } %>
+    <% if (!c.revoked && c.owner === me) { %>
+      <form method="post" action="/claims/<%= c.id %>/revoke" onsubmit="return confirm('Revoke this claim?')">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button>Revoke</button>
+      </form>
+    <% } %>
+  </div>
+<% }) %>
+<script>
+document.getElementById('draftBtn').addEventListener('click', async (e) => {
+  const btn = e.target, msg = document.getElementById('draftMsg');
+  btn.disabled = true; btn.textContent = 'Fetching…'; msg.textContent = '';
+  try {
+    const r = await fetch('/claims/draft', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-csrf-token': document.querySelector('meta[name="csrf-token"]').content },
+      body: JSON.stringify({ repo: document.getElementById('ghRepo').value, username: document.getElementById('ghUser').value }) });
+    const data = await r.json();
+    if (!data.success) { msg.textContent = '❌ ' + data.message; return; }
+    document.getElementById('fTitle').value = data.draft.title;
+    document.getElementById('fWork').value = data.draft.work;
+    document.getElementById('fRepo').value = document.getElementById('ghRepo').value;
+    document.getElementById('fLinks').value = data.draft.links.join('\n');
+    document.getElementById('fSkills').value = (data.draft.skills || []).join(', ');
+    msg.textContent = '✅ Draft ready below (' + data.draft.source + '). Review and edit before saving.';
+  } catch { msg.textContent = '❌ Network error. Try again.'; }
+  finally { btn.disabled = false; btn.textContent = 'Fetch & draft'; }
+});
+</script>
+</body></html>

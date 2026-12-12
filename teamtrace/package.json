@@ -1,0 +1,32 @@
+{
+  "name": "teamtrace",
+  "version": "1.0.0",
+  "description": "TeamTrace — verifiable proof of who did what in a team project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node setup.js",
+    "test": "node test/flow.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "csv-parser": "^3.2.1",
+    "dotenv": "^17.4.2",
+    "ejs": "^6.0.1",
+    "ethers": "^6.17.0",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "multer": "^2.3.0",
+    "nodemon": "^3.1.14",
+    "pdfkit": "^0.20.1",
+    "pg": "^8.23.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  }
+}

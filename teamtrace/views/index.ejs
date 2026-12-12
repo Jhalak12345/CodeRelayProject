@@ -1,0 +1,1033 @@
+<!doctype html>
+<html>
+  <head>
+    <title>TeamTrace</title>
+    <!-- Links to public/css/pages/overview.css -->
+    <link rel="stylesheet" href="/css/pages/homepage.css" />
+    <!-- Anime.js library (v3 UMD build, works with a plain script tag) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+      /* Styles for the new animated text section */
+      .hero-animation-box {
+        min-height: 90px;
+        display: flex;
+        align-items: center;
+        margin: 24px 0;
+      }
+
+      .hero-animation-box .letter {
+        display: inline-block;
+        opacity: 0;
+      }
+
+      .hero-animation-text {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #21a1f1;
+        letter-spacing: 1px;
+      }
+
+      /* ========================================= */
+      /* NEW: Category Card Image Styles           */
+      /* ========================================= */
+      .card-img {
+        width: 100%;
+        height: 200px;
+        aspect-ratio: 4/3;
+        overflow: hidden;
+        display: flex;
+        background-color: #f8fafc;
+      }
+
+      /* MUST TARGET 'img', NOT 'svg' */
+      .card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+
+      .category-card:hover .card-img img {
+        transform: scale(1.05);
+      }
+
+      /* ========================================= */
+      /* FIX: Dashboard mockup image overflow       */
+      /* ========================================= */
+      .mockup-container {
+        overflow: hidden;
+      }
+
+      .mockup-container .dashboard-screenshot {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 320px;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        border: 1px solid #f1f5f9;
+      }
+
+      /* ========================================= */
+      /* NEW: TeamTrace Screenshot Carousel Styles  */
+      /* ========================================= */
+      .carousel-section {
+        padding: 4rem 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background-color: #f8fafc;
+        overflow: hidden;
+      }
+
+      .carousel-container {
+        position: relative;
+        width: 100%;
+        max-width: 1200px;
+        margin-top: 1rem;
+      }
+
+      .carousel-track {
+        display: flex;
+        gap: 2%;
+        transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        width: 100%;
+        align-items: center;
+      }
+
+      .carousel-slide {
+        flex: 0 0 70%;
+        box-sizing: border-box;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        opacity: 0.4;
+        transform: scale(0.85);
+        transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+      }
+
+      .carousel-slide.active-slide {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      }
+
+      .carousel-slide img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: cover;
+        aspect-ratio: 16/9;
+      }
+
+      .carousel-controls {
+        position: absolute;
+        bottom: 24px;
+        right: 20%;
+        display: flex;
+        gap: 12px;
+        z-index: 10;
+      }
+
+      .ctrl-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background-color: #ffffff;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0f172a;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        transition:
+          transform 0.2s,
+          background-color 0.2s;
+      }
+
+      .ctrl-btn:hover {
+        transform: scale(1.08);
+        background-color: #f1f5f9;
+        color: #21a1f1;
+      }
+
+      .ctrl-btn:active {
+        transform: scale(0.95);
+      }
+
+      /* ========================================= */
+      /* FIX: About Us Symmetry & Spacing          */
+      /* ========================================= */
+      .about-section {
+        display: flex;
+        align-items: center; /* Vertically centers the text and terminal */
+      }
+
+      .about-features .feature-row {
+        display: flex;
+        align-items: flex-start; /* Forces the tick to the top instead of the center */
+      }
+
+      .feature-icon {
+        margin-top: 4px; /* Adjust this from 2px to 6px if you need to fine-tune the exact center of the text */
+      }
+
+      .feature-row h4 {
+        margin-bottom: 0.25rem; /* Brings the description closer to the title */
+      }
+
+      .terminal-box {
+        min-height: 340px; /* Forces the terminal to be taller for visual balance */
+        display: flex;
+        flex-direction: column;
+      }
+
+      .terminal-body {
+        flex-grow: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="logo">
+        <img
+          src="/images/logo.jpeg"
+          alt="TeamTrace Logo"
+          style="
+            height: 38px;
+            width: auto;
+            border-radius: 6px;
+            vertical-align: middle;
+            margin-right: 8px;
+          "
+        />
+        TeamTrace
+      </div>
+      <div class="nav-links">
+        <a href="/administration_login" class="register-link"
+          >Administration Login</a
+        >
+        <a href="/login" class="login-btn">Login</a>
+      </div>
+    </nav>
+
+    <!-- MAIN HERO SECTION -->
+    <div class="hero">
+      <div class="hero-left">
+        <h1>
+          Verify documentation.<br />
+          <span class="highlight">Spot fakes</span> seamlessly.
+        </h1>
+        <p class="subtitle">
+          Verifiable proof of who did what in your team project
+        </p>
+
+        <div class="hero-animation-box">
+          <div class="hero-animation-text" id="hero-animation-text">
+            Verified. Secure. Trusted.
+          </div>
+        </div>
+
+        <div class="features">
+          <div class="feature-item">
+            <span class="checkmark">✔</span> 2,500+ Certified Colleges
+          </div>
+          <div class="feature-item">
+            <span class="checkmark">✔</span> Verification made basic
+          </div>
+          <div class="feature-item">
+            <span class="checkmark">✔</span> Secure and Accurate
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="mockup-container">
+          <div class="browser-header">
+            <div class="dots">
+              <div class="dot red"></div>
+              <div class="dot yellow"></div>
+              <div class="dot green"></div>
+            </div>
+            <div class="url-bar">TeamTrace.io/dashboard</div>
+          </div>
+
+          <video
+            src="/video/dashboard-demo.mp4"
+            class="dashboard-screenshot"
+            autoplay
+            muted
+            loop
+            playsinline
+            poster="/images/dashboard-img.png"
+          ></video>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-title">Total Students</div>
+              <div class="stat-value">57710</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-title">Colleges</div>
+              <div class="stat-value">22</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGOS BANNER SECTION -->
+    <div class="logo-banner">
+      <p class="banner-title">TOP UNIVERSITIES AND COLLEGES</p>
+
+      <div class="logo-track">
+        <div class="logo-item"><span class="logo-icon">⊗</span> IIT Bombay</div>
+        <div class="logo-item"><span class="logo-icon">⊗</span> IIT Delhi</div>
+        <div class="logo-item"><span class="logo-icon">⊗</span> IIT Kanpur</div>
+        <div class="logo-item"><span class="logo-icon">⊗</span> IIT Madras</div>
+        <div class="logo-item"><span class="logo-icon">⊗</span> NIT Trichy</div>
+        <div class="logo-item">
+          <span class="logo-icon">⊗</span> NIT Rourkela
+        </div>
+        <div class="logo-item">
+          <span class="logo-icon">⊗</span> BITS Pilani
+        </div>
+      </div>
+    </div>
+
+    <!-- NEO-STATES SECURE NODE SLIDER -->
+    <div class="neo-slider-wrapper">
+      <div class="neo-slider-track" id="neoTrack">
+        <!-- Cards 1-7 (Odisha through Maharashtra) remain unchanged -->
+        <div class="neo-card" onclick="slideNextNeo()">
+          <div class="abstract-glow glow-odisha"></div>
+          <div class="cyber-grid"></div>
+          <div class="neo-content">
+            <div class="live-status">
+              <div class="pulse-dot"></div>
+              Active Hub
+            </div>
+            <h3>Odisha</h3>
+            <span class="neo-tag">65+ Issuers</span>
+          </div>
+          <div class="neo-arrow-btn">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+        </div>
+        <div class="neo-card" onclick="slideNextNeo()">
+          <div class="abstract-glow glow-rajasthan"></div>
+          <div class="cyber-grid"></div>
+          <div class="neo-content">
+            <div class="live-status">
+              <div class="pulse-dot"></div>
+              Active Hub
+            </div>
+            <h3>Rajasthan</h3>
+            <span class="neo-tag">125+ Issuers</span>
+          </div>
+          <div class="neo-arrow-btn">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+        </div>
+        <div class="neo-card" onclick="slideNextNeo()">
+          <div class="abstract-glow glow-assam"></div>
+          <div class="cyber-grid"></div>
+          <div class="neo-content">
+            <div class="live-status">
+              <div class="pulse-dot"></div>
+              Active Hub
+            </div>
+            <h3>Assam</h3>
+            <span class="neo-tag">50+ Issuers</span>
+          </div>
+          <div class="neo-arrow-btn">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+        </div>
+        <div class="neo-card" onclick="slideNextNeo()">
+          <div class="abstract-glow glow-gujarat"></div>
+          <div class="cyber-grid"></div>
+          <div class="neo-content">
+            <div class="live-status">
+              <div class="pulse-dot"></div>
+              Active Hub
+            </div>
+            <h3>Gujarat</h3>
+            <span class="neo-tag">110+ Issuers</span>
+          </div>
+          <div class="neo-arrow-btn">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+        </div>
+        <div class="neo-card" onclick="slideNextNeo()">
+          <div class="abstract-glow glow-kerala"></div>
+          <div class="cyber-grid"></div>
+          <div class="neo-content">
+            <div class="live-status">
+              <div class="pulse-dot"></div>
+              Active Hub
+            </div>
+            <h3>Kerala</h3>
+            <span class="neo-tag">90+ Issuers</span>
+          </div>
+          <div class="neo-arrow-btn">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+        </div>
+        <div class="neo-card" onclick="slideNextNeo()">
+          <div class="abstract-glow glow-up"></div>
+          <div class="cyber-grid"></div>
+          <div class="neo-content">
+            <div class="live-status">
+              <div class="pulse-dot"></div>
+              Active Hub
+            </div>
+            <h3>Uttar Pradesh</h3>
+            <span class="neo-tag">210+ Issuers</span>
+          </div>
+          <div class="neo-arrow-btn">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+        </div>
+        <div class="neo-card" onclick="slideNextNeo()">
+          <div class="abstract-glow glow-maharashtra"></div>
+          <div class="cyber-grid"></div>
+          <div class="neo-content">
+            <div class="live-status">
+              <div class="pulse-dot"></div>
+              Active Hub
+            </div>
+            <h3>Maharashtra</h3>
+            <span class="neo-tag">340+ Issuers</span>
+          </div>
+          <div class="neo-arrow-btn">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY CARDS SECTION -->
+    <div class="categories-section">
+      <div class="category-card">
+        <div class="card-img">
+          <img src="/images/academic.jpeg" alt="Academic Certificates" />
+        </div>
+        <div class="card-content">
+          <span class="badge">ACADEMIC</span>
+          <h3>Verified Team Contributions</h3>
+        </div>
+        <div class="card-footer">
+          <span>✅ Teammate-signed contributions</span>
+        </div>
+      </div>
+
+      <div class="category-card">
+        <div class="card-img">
+          <img src="/images/disciplinary-img.jpeg" alt="Disciplinary Actions" />
+        </div>
+        <div class="card-content">
+          <span class="badge">DISCIPLINARY ACTIONS</span>
+          <h3>Any Act of Recorded Disciplinary Issues</h3>
+        </div>
+        <div class="card-footer">
+          <span>👥 8,920 enrolled</span>
+        </div>
+      </div>
+
+      <div class="category-card">
+        <div class="card-img">
+          <img
+            src="/images/extracurricular.jpeg"
+            alt="Extra-curricular Activities"
+          />
+        </div>
+        <div class="card-content">
+          <span class="badge">DESIGN</span>
+          <h3>Extra-curricular Activities</h3>
+        </div>
+        <div class="card-footer">
+          <span>👥 6,200 enrolled</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section class="carousel-section">
+      <h2
+        class="section-title"
+        style="
+          text-align: center;
+          margin-bottom: 0.5rem;
+          font-size: 2.2rem;
+          color: #0f172a;
+        "
+      >
+        How the TeamTrace Method Operates
+      </h2>
+      <p style="text-align: center; color: #64748b; margin-bottom: 2rem">
+        A seamless journey from credential generation to public verification.
+      </p>
+
+      <div class="carousel-container">
+        <div class="carousel-track" id="track">
+          <div class="carousel-slide">
+            <img
+              src="/images/screenshot-dashboard.png"
+              alt="TeamTrace Admin Dashboard"
+            />
+          </div>
+          <div class="carousel-slide">
+            <img
+              src="/images/screenshot-issue.png"
+              alt="TeamTrace Issuance Page"
+            />
+          </div>
+          <div class="carousel-slide">
+            <img
+              src="/images/screenshot-verify.png"
+              alt="TeamTrace Verification Portal"
+            />
+          </div>
+          <div class="carousel-slide">
+            <img
+              src="/images/screenshot-revoke.png"
+              alt="TeamTrace Revocation Portal"
+            />
+          </div>
+        </div>
+
+        <div class="carousel-controls">
+          <button class="ctrl-btn" id="prevBtn" title="Previous">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button class="ctrl-btn" id="playPauseBtn" title="Pause/Play">
+            <svg
+              id="pauseIcon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <rect x="6" y="4" width="4" height="16" />
+              <rect x="14" y="4" width="4" height="16" />
+            </svg>
+            <svg
+              id="playIcon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              style="display: none"
+            >
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+          </button>
+          <button class="ctrl-btn" id="nextBtn" title="Next">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT US SECTION -->
+    <div class="about-section">
+      <div class="about-content">
+        <h2 class="about-title">About Us</h2>
+        <p class="about-description">
+          We discarded easily manipulated, centralized databases. TeamTrace offers
+          a permissioned, cryptographic ledger where academic credentials become
+          mathematically impossible to forge.
+        </p>
+
+        <div class="about-features">
+          <div class="feature-row">
+            <div class="feature-icon">✓</div>
+            <div class="feature-text">
+              <h4>Cryptographic Issuance</h4>
+              <p>
+                Every certificate is digitally signed using institutional
+                Ed25519 keys, guaranteeing absolute authenticity at the source.
+              </p>
+            </div>
+          </div>
+
+          <div class="feature-row">
+            <div class="feature-icon">✓</div>
+            <div class="feature-text">
+              <h4>Tamper-Proof Ledger</h4>
+              <p>
+                Records are locked into an append-only, hash-linked database. A
+                single unauthorized edit instantly breaks the chain.
+              </p>
+            </div>
+          </div>
+
+          <div class="feature-row">
+            <div class="feature-icon">✓</div>
+            <div class="feature-text">
+              <h4>Instant Verification</h4>
+              <p>
+                Zero middlemen. Recruiters can instantly verify SHA-256 hashes
+                in milliseconds, turning weeks of manual background checks into
+                a single click.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-image">
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <span class="dot red"></span><span class="dot yellow"></span
+            ><span class="dot green"></span>
+            <span class="terminal-title">bash - node verify.js</span>
+          </div>
+          <div class="terminal-body">
+            <span id="typed-output"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TESTIMONIALS SECTION -->
+    <section class="testimonials-section">
+      <h2 class="section-title">Endorsed by Fast Growing Professionals</h2>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="quote">
+            "The browser-based integrated sandbox completely transformed how I
+            learned JS architecture. I could code instantly during lectures
+            without wasting hours on environments."
+          </p>
+          <div class="author">
+            <div class="avatar" style="background-color: #cbd5e1"></div>
+            <div class="author-info">
+              <h4>Rahul Kumar</h4>
+              <p>Now Frontend Developer at ApexLabs</p>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="quote">
+            "Weekly Cohort sessions kept me accountable. The professional
+            mentorship program helped me pivot seamlessly into high-yield UX
+            architecture paths within six months of graduation."
+          </p>
+          <div class="author">
+            <div class="avatar" style="background-color: #94a3b8"></div>
+            <div class="author-info">
+              <h4>Ashish John</h4>
+              <p>Lead UX Researcher at TechFlow</p>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="quote">
+            "Weekly Cohort sessions kept me accountable. The professional
+            mentorship program helped me pivot seamlessly into high-yield UX
+            architecture paths within six months of graduation."
+          </p>
+          <div class="author">
+            <div class="avatar" style="background-color: #94a3b8"></div>
+            <div class="author-info">
+              <h4>Nikita Roy</h4>
+              <p>Founder and CEO at SpaceX</p>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="quote">
+            "Weekly Cohort sessions kept me accountable. The professional
+            mentorship program helped me pivot seamlessly into high-yield UX
+            architecture paths within six months of graduation."
+          </p>
+          <div class="author">
+            <div class="avatar" style="background-color: #94a3b8"></div>
+            <div class="author-info">
+              <h4>Swayam Sohani</h4>
+              <p>Systems engineer at Jane Street</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DARK CTA BANNER SECTION -->
+    <div class="cta-banner">
+      <div class="cta-banner-content">
+        <h2>Elevate your team today</h2>
+        <p>
+          Give every teammate portable, verifiable proof of their work —
+          document verification gaps.
+        </p>
+      </div>
+      <div class="cta-banner-form">
+        <input
+          type="email"
+          placeholder="Enter your work email"
+          class="cta-input"
+        />
+        <button class="cta-subscribe-btn">Subscribe for Free Updates</button>
+      </div>
+    </div>
+
+    <!-- FOOTER SECTION -->
+    <footer class="footer-section">
+      <div class="footer-grid">
+        <div class="footer-col brand-col">
+          <div class="footer-logo">
+            <span class="logo-icon">🎓</span> TeamTrace
+          </div>
+          <p>
+            Expanding horizons globally with next-generation interactive
+            technical education dashboards. Built by developers, for creators.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>PROGRAMS</h4>
+          <ul>
+            <li><span>Web Dev Bootcamp</span></li>
+            <li><span>Machine Learning Spec</span></li>
+            <li><span>UI/UX Masterclass</span></li>
+            <li><span>Database Systems</span></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>ENTERPRISE</h4>
+          <ul>
+            <li><span>Corporate training</span></li>
+            <li><span>Interactive custom paths</span></li>
+            <li><span>L&D metrics report</span></li>
+            <li><span>Security audits</span></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>RESOURCES</h4>
+          <ul>
+            <li><span>Community help</span></li>
+            <li><span>Documentation</span></li>
+            <li><span>Sandbox environments</span></li>
+            <li><span>System API metrics</span></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>COMPANY</h4>
+          <ul>
+            <li><span>About us</span></li>
+            <li><span>Press room kit</span></li>
+            <li><span>Global offices</span></li>
+            <li><span>Careers at TeamTrace</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>
+          © 2026 TeamTrace Interactive Technologies, Inc. All legal rights
+          secured.
+        </p>
+        <div class="footer-bottom-links">
+          <span>Privacy Policy</span>
+          <span>Terms & Disclosures</span>
+          <span>Cookie Management</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- SCRIPTS SECTION -->
+    <script>
+      const textEl = document.getElementById("hero-animation-text");
+      const originalText = textEl.textContent;
+      textEl.innerHTML = originalText
+        .split("")
+        .map((char) => {
+          if (char === " ") return " ";
+          return `<span class="letter">${char}</span>`;
+        })
+        .join("");
+
+      window.addEventListener("DOMContentLoaded", () => {
+        anime.timeline({ loop: false }).add({
+          targets: "#hero-animation-text .letter",
+          translateY: [40, 0],
+          opacity: [0, 1],
+          easing: "easeOutExpo",
+          duration: 900,
+          delay: anime.stagger(35),
+        });
+      });
+    </script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const track = document.getElementById("track");
+        let originalSlides = Array.from(
+          document.querySelectorAll(".carousel-slide"),
+        );
+        const firstClone = originalSlides[0].cloneNode(true);
+        const lastClone =
+          originalSlides[originalSlides.length - 1].cloneNode(true);
+        track.appendChild(firstClone);
+        track.insertBefore(lastClone, originalSlides[0]);
+        const slides = Array.from(document.querySelectorAll(".carousel-slide"));
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const playPauseBtn = document.getElementById("playPauseBtn");
+        const playIcon = document.getElementById("playIcon");
+        const pauseIcon = document.getElementById("pauseIcon");
+
+        let currentIndex = 1;
+        let isPlaying = true;
+        let autoSlideInterval;
+        let isTransitioning = false;
+        const slideDuration = 3000;
+        const slideWidthPercent = 70;
+        const gapPercent = 2;
+        const centerOffset = (100 - slideWidthPercent) / 2;
+        const shiftAmount = slideWidthPercent + gapPercent;
+
+        const updateSlidePosition = (animate = true) => {
+          if (!animate) {
+            track.style.transition = "none";
+            slides.forEach((s) => (s.style.transition = "none"));
+          } else {
+            track.style.transition =
+              "transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)";
+            slides.forEach(
+              (s) =>
+                (s.style.transition = "all 0.6s cubic-bezier(0.25, 1, 0.5, 1)"),
+            );
+          }
+
+          const translateValue = centerOffset - currentIndex * shiftAmount;
+          track.style.transform = `translateX(${translateValue}%)`;
+
+          slides.forEach((slide, index) => {
+            if (index === currentIndex) {
+              slide.classList.add("active-slide");
+            } else {
+              slide.classList.remove("active-slide");
+            }
+          });
+
+          if (!animate) track.offsetHeight;
+        };
+
+        const moveToNextSlide = () => {
+          if (isTransitioning) return;
+          isTransitioning = true;
+          currentIndex++;
+          updateSlidePosition(true);
+        };
+
+        const moveToPrevSlide = () => {
+          if (isTransitioning) return;
+          isTransitioning = true;
+          currentIndex--;
+          updateSlidePosition(true);
+        };
+
+        track.addEventListener("transitionend", () => {
+          isTransitioning = false;
+          if (currentIndex === slides.length - 1) {
+            currentIndex = 1;
+            updateSlidePosition(false);
+          }
+          if (currentIndex === 0) {
+            currentIndex = slides.length - 2;
+            updateSlidePosition(false);
+          }
+        });
+
+        const startAutoPlay = () => {
+          if (!autoSlideInterval) {
+            autoSlideInterval = setInterval(moveToNextSlide, slideDuration);
+          }
+        };
+
+        const stopAutoPlay = () => {
+          clearInterval(autoSlideInterval);
+          autoSlideInterval = null;
+        };
+
+        nextBtn.addEventListener("click", () => {
+          moveToNextSlide();
+          if (isPlaying) {
+            stopAutoPlay();
+            startAutoPlay();
+          }
+        });
+
+        prevBtn.addEventListener("click", () => {
+          moveToPrevSlide();
+          if (isPlaying) {
+            stopAutoPlay();
+            startAutoPlay();
+          }
+        });
+
+        playPauseBtn.addEventListener("click", () => {
+          if (isPlaying) {
+            stopAutoPlay();
+            pauseIcon.style.display = "none";
+            playIcon.style.display = "block";
+          } else {
+            startAutoPlay();
+            playIcon.style.display = "none";
+            pauseIcon.style.display = "block";
+          }
+          isPlaying = !isPlaying;
+        });
+
+        updateSlidePosition(false);
+        startAutoPlay();
+      });
+    </script>
+
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        var typed = new Typed("#typed-output", {
+          strings: [
+            `> Initializing TeamTrace Cryptographic Engine...<br>
+         > Establishing secure node connection... [OK]<br>
+         > Waiting for QR scan...`,
+            `> QR Scan detected.<br>
+         > Extracting Certificate ID...<br>
+         > Fetching block data for ID: 125CH0053<br>
+         > Analyzing parameters...`,
+            `> Name: Utkarsh Tripathi<br>
+         > Institution: NIT Rourkela<br>
+         > Computing SHA-256 Hash...<br>
+         > Hash matched.<br>
+         > Status: <span style="color: #fff; background: #22c55e; padding: 2px 6px; border-radius: 4px;">AUTHENTIC VERIFIED</span>`,
+          ],
+          typeSpeed: 30,
+          backSpeed: 0,
+          startDelay: 500,
+          backDelay: 1000,
+          loop: true,
+          showCursor: true,
+          smartBackspace: false,
+        });
+      });
+    </script>
+
+    <script>
+      function slideNextNeo() {
+        const track = document.getElementById("neoTrack");
+        track.scrollBy({ left: 284, behavior: "smooth" });
+        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 10) {
+          track.scrollTo({ left: 0, behavior: "smooth" });
+        }
+      }
+    </script>
+  <p style="text-align:center;padding:16px"><a href="/claims">My contributions</a> · <a href="/verify-vc">Verify a credential file</a> · <a href="/dashboard/verify">Verify a credential</a></p></body>
+</html>
