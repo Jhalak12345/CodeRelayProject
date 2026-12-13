@@ -1,11 +1,19 @@
-# TeamTrace
+# ProofOfWork: Verifiable Contribution Passport
+Code Relay 5.0 · Team Side Quest · Sub-track 03: Verifiable Education & Skills
+
+Stack: Node.js + Express · EJS/HTML/CSS/JS · PostgreSQL · Ed25519 signatures + W3C VC
+AI: Groq LLM drafts claims from GitHub commits/PRs
+Web3: hash anchoring on an EVM testnet (optional, enabled via env vars)
+Soulverse: Soul ID binding (planned, see below)
+
+# ProofOfWork
 
 **Verifiable proof of who did what in a team project.**
 Code Relay 5.0 · AI x Web3 x Soulverse · Sub-track 03: Verifiable Education & Skills
 
 A student claims a contribution (with GitHub evidence links and skill tags).
 Teammates approve it, each approval signed with that teammate's own Ed25519
-key. When everyone has approved, TeamTrace countersigns. Anyone can verify
+key. When everyone has approved, ProofOfWork countersigns. Anyone can verify
 the claim from a QR code / public link, or download it as a portable W3C
 Verifiable Credential JSON and verify the file anywhere. Editing a signed
 claim breaks the signatures and the public page shows **Invalid**; owners
@@ -29,7 +37,7 @@ Invite codes (registration is invite-only, tied to roll number):
 
 1. **Register** with an invite code → you get your own Ed25519 keypair
    (private key stored AES-256-GCM encrypted, key derived from `SESSION_SECRET`).
-2. **Draft from GitHub** (optional): enter repo + username; TeamTrace fetches
+2. **Draft from GitHub** (optional): enter repo + username; ProofOfWork fetches
    your commits/PRs and drafts a claim — with Groq (`GROQ_API_KEY`) if set,
    otherwise a template from your real commit/PR titles. **Drafts are never
    auto-saved**; you review and edit before submitting.
@@ -64,7 +72,7 @@ input validation, escaped output, CSV temp files deleted after processing.
 Set `ANCHOR_RPC_URL` + `ANCHOR_PRIVATE_KEY` (throwaway testnet wallet) and
 revocation hashes are anchored on-chain as calldata in a 0-value transfer.
 **Only hashes go on-chain — no personal data, ever.** Unset = feature off,
-app unaffected. `contracts/TeamTraceRegistry.sol` is included if you prefer
+app unaffected. `contracts/ProofOfWorkRegistry.sol` is included if you prefer
 a queryable registry contract.
 
 ## Soulverse — honest status
@@ -99,3 +107,13 @@ our VC export already follows the W3C structure their stack expects.
   and GitHub API availability; otherwise it reports "unchecked", never guesses.
 - Anchoring is fire-and-forget calldata; no on-chain read-back verification yet.
 - Soulverse integration pending API access (see above).
+
+## Soulverse: Soul ID (planned)
+Credentials are signed to the student's own key. The next step is binding each
+credential to the student's Soul ID, so the student owns one portable identity
+across platforms and shares credentials selectively.
+
+## Deploy (Render)
+Build: npm install · Start: npm start
+Env vars: see .env.example (DATABASE_URL, SESSION_SECRET, ADMIN_PASSWORD,
+PRIVATE_KEY, PUBLIC_KEY, GROQ_API_KEY, optional ANCHOR_*). Run `npm run setup` once.
