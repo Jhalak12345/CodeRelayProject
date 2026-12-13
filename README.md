@@ -21,6 +21,7 @@ can revoke.
 ## Run it
 
 ```bash
+cd proofofwork
 npm install
 cp .env.example .env        # fill in SESSION_SECRET, DATABASE_URL, ADMIN_PASSWORD
 node keys/generate-keys.js  # institution signing keys (or set PRIVATE_KEY/PUBLIC_KEY in .env)
@@ -107,10 +108,6 @@ our VC export already follows the W3C structure their stack expects.
 - Anchoring is fire-and-forget calldata; no on-chain read-back verification yet.
 - Soulverse integration pending API access (see above).
 
-## Soulverse: Soul ID (planned)
-Credentials are signed to the student's own key. The next step is binding each
-credential to the student's Soul ID, so the student owns one portable identity
-across platforms and shares credentials selectively.
 
 ## Deploy (Render)
 Build: npm install · Start: npm start
