@@ -71,7 +71,7 @@ async function main() {
 
   // Alice creates claim with Bob as approver
   await req(alice, "GET", "/claims");
-  r = await req(alice, "POST", "/claims", { title: "TeamTrace", work: "Built the claims backend", repo: "team/teamtrace", links: "https://github.com/team/teamtrace/commit/abc123", skills: "Node.js, PostgreSQL", teammates: "R002" });
+  r = await req(alice, "POST", "/claims", { title: "ProofOfWork", work: "Built the claims backend", repo: "team/teamtrace", links: "https://github.com/team/teamtrace/commit/abc123", skills: "Node.js, PostgreSQL", teammates: "R002" });
   check("create claim redirects success", r.status === 302 && decodeURIComponent(r.location).includes("success"));
   const claim = (await pool.query("SELECT * FROM claims")).rows[0];
   check("claim stored with skills", claim && claim.skills.includes("Node.js"));

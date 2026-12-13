@@ -1,7 +1,7 @@
 {
   "name": "teamtrace",
   "version": "1.0.0",
-  "description": "TeamTrace — verifiable proof of who did what in a team project",
+  "description": "ProofOfWork — verifiable proof of who did what in a team project",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -1,7 +1,7 @@
 // GitHub evidence: parse links, verify repo/author via public API (optional GITHUB_TOKEN).
 const ghHeaders = () => ({
   Accept: "application/vnd.github+json",
-  "User-Agent": "TeamTrace",
+  "User-Agent": "ProofOfWork",
   ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
 });
 // Returns {owner, repo, kind, id} or null

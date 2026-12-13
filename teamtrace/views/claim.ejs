@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TeamTrace — <%= c.title %></title>
+<title>ProofOfWork — <%= c.title %></title>
 <style>
 body{font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;max-width:640px;margin:auto;padding:20px}
 a{color:#21a1f1}.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
@@ -22,6 +22,6 @@ small{color:#64748b}.tag{display:inline-block;background:#e0f2fe;color:#0369a1;b
   </p>
   <% if (c.signature && !c.revoked) { %><p><a href="/c/<%= c.id %>/vc.json">Download portable credential (W3C VC JSON)</a></p><% } %>
   <img src="<%= qr %>" alt="QR code to this claim" width="160">
-  <p><small>Verified by TeamTrace: signatures are checked against the exact claim data. Any edit after signing makes this page show Invalid.</small></p>
+  <p><small>Verified by ProofOfWork: signatures are checked against the exact claim data. Any edit after signing makes this page show Invalid.</small></p>
 </div>
 </body></html>

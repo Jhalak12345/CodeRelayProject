@@ -11,7 +11,7 @@ function buildVC(claim, ownerName, approverKeys) {
     "@context": ["https://www.w3.org/ns/credentials/v2"],
     id: `${base}/c/${claim.id}`,
     type: ["VerifiableCredential", "TeamContributionCredential"],
-    issuer: { id: `${base}/public-key`, name: "TeamTrace" },
+    issuer: { id: `${base}/public-key`, name: "ProofOfWork" },
     validFrom: claim.created_at || new Date().toISOString(),
     credentialSubject: {
       name: ownerName,
@@ -22,7 +22,7 @@ function buildVC(claim, ownerName, approverKeys) {
         publicKey: approverKeys[roll] || null,
       })),
     },
-    credentialStatus: { id: `${base}/c/${claim.id}`, type: "TeamTraceRevocationCheck", revoked: !!claim.revoked },
+    credentialStatus: { id: `${base}/c/${claim.id}`, type: "ProofOfWorkRevocationCheck", revoked: !!claim.revoked },
     proof: {
       type: "Ed25519Signature2020",
       created: new Date().toISOString(),
@@ -39,9 +39,9 @@ function buildVC(claim, ownerName, approverKeys) {
 function verifyVC(vc) {
   const checks = [];
   try {
-    if (!vc || !vc.proof || !vc.credentialSubject) return { valid: false, checks: ["Not a TeamTrace credential file."] };
+    if (!vc || !vc.proof || !vc.credentialSubject) return { valid: false, checks: ["Not a ProofOfWork credential file."] };
     const issuerOk = verifyPayload(vc.proof.payload, vc.proof.proofValue);
-    checks.push(issuerOk ? "Issuer (TeamTrace) signature: valid" : "Issuer signature: INVALID");
+    checks.push(issuerOk ? "Issuer (ProofOfWork) signature: valid" : "Issuer signature: INVALID");
     let approversOk = true;
     for (const a of vc.credentialSubject.approvals || []) {
       if (!a.approved) { approversOk = false; checks.push(`Approver ${a.approver}: not approved`); continue; }

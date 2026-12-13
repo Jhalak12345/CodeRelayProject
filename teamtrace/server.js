@@ -38,6 +38,6 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
-  app.listen(port, () => console.log(`TeamTrace listening on port ${port}`));
+  app.listen(port, () => console.log(`ProofOfWork listening on port ${port}`));
 }
 module.exports = app;
