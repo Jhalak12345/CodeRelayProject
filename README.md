@@ -6,7 +6,6 @@ AI: Groq LLM drafts claims from GitHub commits/PRs
 Web3: hash anchoring on an EVM testnet (optional, enabled via env vars)
 Soulverse: Soul ID binding (planned, see below)
 
-# ProofOfWork
 
 **Verifiable proof of who did what in a team project.**
 Code Relay 5.0 · AI x Web3 x Soulverse · Sub-track 03: Verifiable Education & Skills
